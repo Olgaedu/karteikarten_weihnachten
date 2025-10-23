@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weihnachtstraditionen Kartenspiel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a5f23, #0d3b1a);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            margin: 20px 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: #ffd700;
+        }
+        
+        .card-container {
+            perspective: 1000px;
+            width: 300px;
+            height: 400px;
+            margin: 20px auto;
+        }
+        
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+            cursor: pointer;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            color: white;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+        }
+        
+        .card-number {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 50%;
+        }
+        
+        .question {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .answer {
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        button {
+            background: #ffd700;
+            color: #1a5f23;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background: #ffed4e;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress {
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 600px) {
+            .card-container {
+                width: 250px;
+                height: 350px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 1.3rem;
+            }
+            
+            .answer {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Weihnachtstraditionen in Deutschland</h1>
+        
+        <div class="progress">
+            Karte <span id="current-card">1</span> von 20
+        </div>
+        
+        <div class="card-container">
+            <div class="card" id="card">
+                <div class="card-face card-front">
+                    <div class="card-number">1</div>
+                    <div class="question" id="question">Frage wird geladen...</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="answer" id="answer">Antwort wird geladen...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="prev-btn" disabled>Zurück</button>
+            <button id="next-btn">Nächste Karte</button>
+        </div>
+    </div>
+
+    <script>
+        // Kartendaten
+        const cards = [
+            {
+                question: "Was ist der Adventskranz?",
+                answer: "Ein Kranz mit vier Kerzen, der in der Adventszeit aufgestellt wird. Jeden Sonntag wird eine weitere Kerze angezündet."
+            },
+            {
+                question: "Wann wird in Deutschland traditionell der Weihnachtsbaum aufgestellt?",
+                answer: "Am Heiligabend (24. Dezember) wird der Weihnachtsbaum traditionell geschmückt und aufgestellt."
+            },
+            {
+                question: "Wer bringt in Deutschland die Geschenke?",
+                answer: "Regional unterschiedlich: Im Norden bringt sie der Weihnachtsmann, im Süden das Christkind."
+            },
+            {
+                question: "Was sind typische Weihnachtsplätzchen in Deutschland?",
+                answer: "Zimtsterne, Vanillekipferl, Spritzgebäck, Lebkuchen und Spekulatius sind beliebte Weihnachtsplätzchen."
+            },
+            {
+                question: "Was ist der Nikolaustag und wann wird er gefeiert?",
+                answer: "Der Nikolaustag wird am 6. Dezember gefeiert. Kinder stellen am Vorabend ihre Stiefel vor die Tür, die dann mit Süßigkeiten gefüllt werden."
+            },
+            {
+                question: "Was ist ein Adventskalender?",
+                answer: "Ein Kalender mit 24 Türchen, die vom 1. bis zum 24. Dezember geöffnet werden. Hinter jedem Türchen verbirgt sich eine kleine Überraschung."
+            },
+            {
+                question: "Was ist die Weihnachtsgans?",
+                answer: "Ein traditionelles Weihnachtsessen, das oft am 1. Weihnachtstag serviert wird, gefüllt mit Äpfeln, Maronen und Zwiebeln."
+            },
+            {
+                question: "Was sind Christstollen?",
+                answer: "Ein traditionelles Weihnachtsgebäck aus Dresden, das mit Trockenfrüchten, Nüssen und Marzipan gefüllt und mit Puderzucker bestäubt wird."
+            },
+            {
+                question: "Was ist der Heiligabend?",
+                answer: "Der 24. Dezember, an dem in Deutschland die Hauptweihnachtsfeier mit Bescherung und Familienessen stattfindet."
+            },
+            {
+                question: "Was ist ein Weihnachtsmarkt?",
+                answer: "Ein traditioneller Markt in der Adventszeit mit Buden, die Glühwein, Lebkuchen, Kunsthandwerk und andere weihnachtliche Waren anbieten."
+            },
+            {
+                question: "Was ist das Christkind?",
+                answer: "Eine Symbolfigur, die vor allem in Süddeutschland die Geschenke bringt. Oft wird es als engelsgleiche Gestalt mit blondem Haar dargestellt."
+            },
+            {
+                question: "Was sind Weihnachtskrippen?",
+                answer: "Darstellungen der Geburt Jesu mit Figuren von Maria, Josef, dem Jesuskind, den Hirten und den Heiligen Drei Königen."
+            },
+            {
+                question: "Was ist der Barbaratag?",
+                answer: "Am 4. Dezember werden Kirschzweige geschnitten und ins Wasser gestellt, die bis Weihnachten blühen sollen (sogenannte Barbarazweige)."
+            },
+            {
+                question: "Was ist der Weihnachtsbaum?",
+                answer: "Ein geschmückter Nadelbaum, der zu Weihnachten im Haus aufgestellt wird. Traditionell mit Kerzen, Kugeln, Lametta und Süßigkeiten geschmückt."
+            },
+            {
+                question: "Was sind Räuchermännchen?",
+                answer: "Figuren aus dem Erzgebirge, die Räucherkerzen aufnehmen können, sodass Rauch aus ihrem Mund austritt."
+            },
+            {
+                question: "Was ist der erste Weihnachtsfeiertag?",
+                answer: "Der 25. Dezember, ein gesetzlicher Feiertag in Deutschland, an dem traditionell die Weihnachtsgans serviert wird."
+            },
+            {
+                question: "Was ist der zweite Weihnachtsfeiertag?",
+                answer: "Der 26. Dezember, ebenfalls ein gesetzlicher Feiertag, der oft für Besuche bei Verwandten genutzt wird."
+            },
+            {
+                question: "Was sind Schwibbögen?",
+                answer: "Lichterbögen aus dem Erzgebirge, die traditionell im Fenster aufgestellt werden und verschiedene Motive darstellen."
+            },
+            {
+                question: "Was ist der Weihnachtsstern?",
+                answer: "Eine Pflanze mit roten oder weißen Hochblättern, die in der Adventszeit als Zimmerpflanze beliebt ist."
+            },
+            {
+                question: "Was sind Nussknacker?",
+                answer: "Figuren, meist aus Holz geschnitzt, die ursprünglich zum Knacken von Nüssen dienten und heute als Weihnachtsdekoration beliebt sind."
+            }
+        ];
+
+        // Farben für die Karten
+        const cardColors = [
+            { front: '#d32f2f', back: '#1976d2' },    // Rot-Blau
+            { front: '#388e3c', back: '#f57c00' },    // Grün-Orange
+            { front: '#7b1fa2', back: '#00796b' },    // Lila-Türkis
+            { front: '#1976d2', back: '#d32f2f' },    // Blau-Rot
+            { front: '#f57c00', back: '#388e3c' },    // Orange-Grün
+            { front: '#00796b', back: '#7b1fa2' },    // Türkis-Lila
+            { front: '#c2185b', back: '#0288d1' },    // Pink-Hellblau
+            { front: '#512da8', back: '#c2185b' },    // Dunkellila-Pink
+            { front: '#0288d1', back: '#512da8' },    // Hellblau-Dunkellila
+            { front: '#afb42b', back: '#5d4037' },    // Olivgrün-Braun
+            { front: '#5d4037', back: '#afb42b' },    // Braun-Olivgrün
+            { front: '#e64a19', back: '#00796b' },    // Dunkelorange-Türkis
+            { front: '#00796b', back: '#e64a19' },    // Türkis-Dunkelorange
+            { front: '#7b1fa2', back: '#f57c00' },    // Lila-Orange
+            { front: '#f57c00', back: '#7b1fa2' },    // Orange-Lila
+            { front: '#388e3c', back: '#d32f2f' },    // Grün-Rot
+            { front: '#d32f2f', back: '#388e3c' },    // Rot-Grün
+            { front: '#0288d1', back: '#f57c00' },    // Hellblau-Orange
+            { front: '#f57c00', back: '#0288d1' },    // Orange-Hellblau
+            { front: '#512da8', back: '#388e3c' }     // Dunkellila-Grün
+        ];
+
+        let currentCardIndex = 0;
+        let isFlipped = false;
+
+        const cardElement = document.getElementById('card');
+        const questionElement = document.getElementById('question');
+        const answerElement = document.getElementById('answer');
+        const currentCardElement = document.getElementById('current-card');
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+
+        // Karte initialisieren
+        function initializeCard() {
+            updateCard();
+            updateButtons();
+        }
+
+        // Karte aktualisieren
+        function updateCard() {
+            const card = cards[currentCardIndex];
+            const colors = cardColors[currentCardIndex];
+            
+            questionElement.textContent = card.question;
+            answerElement.textContent = card.answer;
+            currentCardElement.textContent = currentCardIndex + 1;
+            
+            // Farben der Karte anpassen
+            document.querySelector('.card-front').style.background = `linear-gradient(135deg, ${colors.front}, ${darkenColor(colors.front, 20)})`;
+            document.querySelector('.card-back').style.background = `linear-gradient(135deg, ${colors.back}, ${darkenColor(colors.back, 20)})`;
+            
+            // Karte zurücksetzen (nicht umgedreht)
+            cardElement.classList.remove('flipped');
+            isFlipped = false;
+        }
+
+        // Farbe abdunkeln
+        function darkenColor(color, percent) {
+            const num = parseInt(color.replace("#", ""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) - amt;
+            const G = (num >> 8 & 0x00FF) - amt;
+            const B = (num & 0x0000FF) - amt;
+            return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
+        }
+
+        // Buttons aktualisieren
+        function updateButtons() {
+            prevButton.disabled = currentCardIndex === 0;
+            nextButton.disabled = currentCardIndex === cards.length - 1;
+        }
+
+        // Event-Listener für Karte
+        cardElement.addEventListener('click', function() {
+            if (!isFlipped) {
+                // Karte umdrehen
+                cardElement.classList.add('flipped');
+                isFlipped = true;
+            } else {
+                // Zur nächsten Karte wechseln, wenn möglich
+                if (currentCardIndex < cards.length - 1) {
+                    currentCardIndex++;
+                    updateCard();
+                    updateButtons();
+                }
+            }
+        });
+
+        // Event-Listener für Buttons
+        prevButton.addEventListener('click', function() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                updateCard();
+                updateButtons();
+            }
+        });
+
+        nextButton.addEventListener('click', function() {
+            if (currentCardIndex < cards.length - 1) {
+                currentCardIndex++;
+                updateCard();
+                updateButtons();
+            }
+        });
+
+        // Initialisierung
+        initializeCard();
+    </script>
+</body>
+</html>
